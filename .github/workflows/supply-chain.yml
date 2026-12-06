@@ -40,7 +40,7 @@ jobs:
           bandit -r Code
 
       - name: 4) Secrets (Passwoerter, API-Keys) in Code und Git-Historie suchen - Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
