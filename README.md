@@ -17,7 +17,11 @@ morsecode-uebersetzer/
 │   └── test_morse.ipynb    # Notebook zum Testen von Logik und API
 ├── tests/
 │   └── test_morse.py       # automatisierte Tests (pytest)
-├── requirements.txt
+├── .github/
+│   ├── workflows/supply-chain.yml  # CI: Hash-Installation, pip-audit, Bandit, Gitleaks, Tests
+│   └── dependabot.yml              # automatische Update-/Sicherheits-PRs
+├── requirements.in         # direkte Abhängigkeiten (fastapi, uvicorn)
+├── requirements.txt        # fixierte Versionen inkl. SHA-256-Hashes (generiert)
 ├── .gitignore
 └── README.md
 ```
