@@ -1,0 +1,12 @@
+# Dependabot: prueft woechentlich, ob es fuer die Python-Abhaengigkeiten
+# Sicherheits-Updates gibt, und erstellt automatisch einen Pull Request.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

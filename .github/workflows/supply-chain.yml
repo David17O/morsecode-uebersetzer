@@ -1,0 +1,50 @@
+# Supply-Chain-Pruefung (OWASP LLM03/LLM04): laeuft bei jedem Push, bei Pull Requests
+# und jeden Montag automatisch. Schlaegt ein Check fehl, wird der Lauf rot.
+name: Supply Chain Check
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code auschecken (inkl. ganzer Git-Historie fuer Secret-Scan)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 1) Abhaengigkeiten nur mit gepruefter SHA-256-Pruefsumme installieren
+        run: pip install --require-hashes -r requirements.txt
+
+      - name: 2) Bekannte Schwachstellen (CVE) in Abhaengigkeiten pruefen - pip-audit
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt --require-hashes
+
+      - name: 3) Statische Code-Analyse auf Sicherheitsprobleme - Bandit
+        run: |
+          pip install bandit
+          bandit -r Code
+
+      - name: 4) Secrets (Passwoerter, API-Keys) in Code und Git-Historie suchen - Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 5) Funktionstests ausfuehren
+        run: |
+          pip install pytest httpx
+          python -m pytest -q

@@ -12,7 +12,7 @@ app = FastAPI(
     title="Morsecode-Übersetzer",
     description="Übersetzt Text → Morsecode und Morsecode → Text. "
                 "Morsecode: Buchstaben mit Leerzeichen, Wörter mit ' / ' trennen.",
-    version="1.1.0",
+    version="1.2.0",
 )
 
 

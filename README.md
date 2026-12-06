@@ -120,3 +120,40 @@ Voraussetzungen: Git installiert, GitHub-Account, render.com-Account (mit GitHub
    ```
    render deployt automatisch neu (Auto-Deploy). Falls nicht: *Manual Deploy → Deploy latest commit*.
    📹 Bildschirmvideo: Änderung → Push → neuer Build → geänderte Response.
+
+---
+
+## Teil 3: Supply-Chain-Sicherheit (Aufgabe 3.1)
+
+Ziel: Sicherstellen, dass nur geprüfte, unveränderte und schwachstellenfreie Komponenten in die Cloud gelangen (OWASP LLM Top 10: *Supply Chain*).
+
+| Prüfung | Werkzeug | Was wird geprüft | Datei |
+|---|---|---|---|
+| Integrität der Abhängigkeiten | `pip --require-hashes` | Jede Library ist auf eine exakte Version **und** SHA-256-Prüfsumme fixiert. Ein manipuliertes Paket wird nicht installiert. | `requirements.txt` (generiert aus `requirements.in` mit `pip-compile --generate-hashes`) |
+| Bekannte Schwachstellen (CVE) | `pip-audit` | Abgleich aller Abhängigkeiten mit der PyPI/OSV-Schwachstellendatenbank | `requirements.txt` |
+| Unsicherer eigener Code | `bandit` | Statische Analyse (z. B. `eval`, unsichere Subprozesse, Hardcoded Passwords) | `Code/*.py` |
+| Geheimnisse im Repository | `gitleaks` | API-Keys/Passwörter im Code und in der gesamten Git-Historie | ganzes Repo |
+| Kontinuierliche Überwachung | GitHub Actions + Dependabot | Checks laufen bei jedem Push und wöchentlich; Dependabot meldet neue Sicherheits-Updates | `.github/workflows/supply-chain.yml`, `.github/dependabot.yml` |
+| Integrität der Abgabe | `Get-FileHash` (SHA-256) | Fingerabdruck des Abgabe-ZIP, separat an den Dozenten gesendet | – |
+
+Lokal ausführen (PowerShell, im Projektordner mit aktivierter `.venv`):
+
+```powershell
+pip install pip-audit bandit
+pip-audit -r requirements.txt --require-hashes
+bandit -r Code
+```
+
+Abhängigkeiten neu fixieren (nach Änderung von `requirements.in`):
+
+```powershell
+pip install pip-tools
+pip-compile --generate-hashes --strip-extras -o requirements.txt requirements.in
+```
+
+Hash einer Datei erzeugen und prüfen:
+
+```powershell
+Get-FileHash .\Abgabe.zip -Algorithm SHA256
+(Get-FileHash .\Abgabe.zip -Algorithm SHA256).Hash -eq "<erwarteter Hash>"
+```
